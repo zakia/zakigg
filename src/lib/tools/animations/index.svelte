@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { copyToClipboard } from '#lib/attachments/copy-to-clipboard.js';
 	import BackLink from '#lib/components/BackLink.svelte';
+	import { tokenStyle, type ShikiToken } from '#lib/editor/features/code/highlighter.js';
+	import { theme } from '#lib/theme.svelte.js';
 	import { springLinear } from '#lib/utils/spring.js';
 	import { resolve } from '$app/paths';
 	import EasingCurve, { type BezierPoints } from './EasingCurve.svelte';
 	import InteractionScenes from './InteractionScenes.svelte';
+
+	type CssHighlighter = {
+		codeToTokensBase: (code: string, options: { lang: string; theme: string }) => ShikiToken[][];
+	};
 
 	const springPresets = [
 		{ name: 'Snappy', stiffness: 420, damping: 34, mass: 1 },
@@ -21,8 +27,8 @@
 	];
 	const coordinates = ['x₁', 'y₁', 'x₂', 'y₂'];
 	const durationPresets = [200, 300, 500, 1000];
-	let stiffness = $state(240);
-	let damping = $state(20);
+	let stiffness = $state(180);
+	let damping = $state(12);
 	let mass = $state(1);
 	let easing = $state('ease-in-out');
 	let points = $state<BezierPoints>([0.42, 0, 0.58, 1]);
@@ -31,18 +37,42 @@
 	let switchOn = $state(false);
 	let menuOpen = $state(false);
 	let notificationVisible = $state(false);
+	let fanOutOpen = $state(false);
+	let activeTab = $state(0);
+	let highlighter = $state<CssHighlighter | null>(null);
+
+	$effect(() => {
+		let cancelled = false;
+		void import('shiki/bundle/web')
+			.then(({ getSingletonHighlighter }) =>
+				getSingletonHighlighter({
+					themes: ['github-light', 'github-dark'],
+					langs: ['css']
+				})
+			)
+			.then((instance) => {
+				if (!cancelled) highlighter = instance as CssHighlighter;
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	const spring = $derived(springLinear({ stiffness, damping, mass }));
 	// Use the exact, evenly spaced samples sent to CSS linear().
 	const springSamples = $derived(spring.css.slice(7, -1).split(',').map(Number));
 	const cssEasing = $derived(easing === 'custom' ? `cubic-bezier(${points.join(', ')})` : easing);
-	const allOpen = $derived(switchOn && menuOpen && notificationVisible);
+	const allOpen = $derived(
+		switchOn && menuOpen && notificationVisible && fanOutOpen && activeTab === 2
+	);
 
 	function animateBoth() {
 		const next = !allOpen;
 		switchOn = next;
 		menuOpen = next;
 		notificationVisible = next;
+		fanOutOpen = next;
+		activeTab = next ? 2 : 0;
 		playback++;
 	}
 
@@ -56,6 +86,14 @@
 	}
 	function toggleNotification() {
 		notificationVisible = !notificationVisible;
+		playback++;
+	}
+	function toggleFanOut() {
+		fanOutOpen = !fanOutOpen;
+		playback++;
+	}
+	function selectTab(index: number) {
+		activeTab = index;
 		playback++;
 	}
 
@@ -91,20 +129,48 @@
 	}
 
 	function transitionCode(time: number, curve: string) {
-		return `.demo {\n  --duration: ${time}ms;\n  --easing: ${curve};\n\n  transition:\n    transform var(--duration) var(--easing),\n    opacity var(--duration) var(--easing);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .demo { transition: none; }\n}`;
+		return `.demo {\n  --duration: ${time}ms;\n  --easing: ${curve};\n\n  transition:\n    transform var(--duration) var(--easing),\n    opacity var(--duration) var(--easing);\n}`;
 	}
+	function highlightCss(code: string) {
+		if (!highlighter) return null;
+		const lines = highlighter.codeToTokensBase(code, { lang: 'css', theme: codeTheme });
+		const tokens: { key: string; content: string; style: string }[] = [];
+		lines.forEach((line, lineIndex) => {
+			line.forEach((token, tokenIndex) => {
+				tokens.push({
+					key: `${lineIndex}-${tokenIndex}`,
+					content: token.content,
+					style: tokenStyle(token)
+				});
+			});
+			if (lineIndex < lines.length - 1) {
+				tokens.push({ key: `${lineIndex}-nl`, content: '\n', style: '' });
+			}
+		});
+		return tokens;
+	}
+
 	const springCode = $derived(transitionCode(spring.duration, spring.css));
 	const easingCode = $derived(transitionCode(duration, cssEasing));
+	const codeTheme = $derived(theme.mode === 'dark' ? 'github-dark' : 'github-light');
+	const snippets = $derived([
+		{
+			label: 'Spring → CSS linear()',
+			code: springCode,
+			tokens: highlightCss(springCode)
+		},
+		{
+			label: 'CSS easing',
+			code: easingCode,
+			tokens: highlightCss(easingCode)
+		}
+	]);
 </script>
 
 <div class="spring-playground">
 	<header>
 		<BackLink href={resolve('tools')} label="Tools" />
-		<p class="eyebrow">A feel for motion</p>
 		<h1>Springs vs. CSS easing</h1>
-		<p class="intro">
-			The same interactions, two ways to move. Pick a preset, shape the curve, and see how it feels.
-		</p>
 	</header>
 
 	<div class="comparison">
@@ -216,9 +282,13 @@
 				{switchOn}
 				{menuOpen}
 				{notificationVisible}
+				{fanOutOpen}
+				{activeTab}
 				onswitch={toggleSwitch}
 				onmenu={toggleMenu}
 				onnotification={toggleNotification}
+				onfanout={toggleFanOut}
+				ontab={selectTab}
 			/>
 		</section>
 
@@ -228,11 +298,10 @@
 					<span class="motion-dot"></span>
 					<h2 id="css-title">CSS easing</h2>
 				</div>
-				<p>Choose a curve. Decide how long it takes.</p>
 			</div>
 			<div class="curve-demo">
 				<div class="preset-buttons" role="group" aria-label="CSS easing presets">
-					{#each cssPresets as preset}
+					{#each cssPresets as preset (preset.name)}
 						<button
 							type="button"
 							aria-pressed={easing === preset.value}
@@ -253,7 +322,7 @@
 					<div class="curve-controls css-controls">
 						<fieldset class="bezier-controls">
 							<legend>cubic-bezier</legend>
-							{#each coordinates as coordinate, index}
+							{#each coordinates as coordinate, index (coordinate)}
 								<label
 									>{coordinate}<input
 										aria-label={`Bézier ${index % 2 === 0 ? 'x' : 'y'}${Math.floor(index / 2) + 1}`}
@@ -271,7 +340,7 @@
 						<fieldset class="duration-group">
 							<legend>Duration</legend>
 							<div class="duration-presets">
-								{#each durationPresets as preset}
+								{#each durationPresets as preset (preset)}
 									<button
 										type="button"
 										aria-pressed={duration === preset}
@@ -309,17 +378,21 @@
 				{switchOn}
 				{menuOpen}
 				{notificationVisible}
+				{fanOutOpen}
+				{activeTab}
 				onswitch={toggleSwitch}
 				onmenu={toggleMenu}
 				onnotification={toggleNotification}
+				onfanout={toggleFanOut}
+				ontab={selectTab}
 			/>
 		</section>
 	</div>
 
-	<details class="code-details">
-		<summary>View generated CSS <span>Updates as you tune</span></summary>
+	<details class="code-details" open>
+		<summary>Generated CSS</summary>
 		<div class="code-columns">
-			{#each [{ label: 'Spring → CSS linear()', code: springCode }, { label: 'CSS easing', code: easingCode }] as snippet}
+			{#each snippets as snippet (snippet.label)}
 				<div class="code-panel">
 					<div class="code-heading">
 						<strong>{snippet.label}</strong><button
@@ -327,116 +400,15 @@
 							{@attach copyToClipboard(() => snippet.code, snippet.label)}>Copy CSS</button
 						>
 					</div>
-					<pre><code>{snippet.code}</code></pre>
+					<pre><code
+							>{#if snippet.tokens}{#each snippet.tokens as token (token.key)}{#if token.style}<span
+											style={token.style}>{token.content}</span
+										>{:else}{token.content}{/if}{/each}{:else}{snippet.code}{/if}</code
+						></pre>
 				</div>
 			{/each}
 		</div>
 	</details>
-
-	<article class="writeup" aria-labelledby="writeup-title">
-		<h2 id="writeup-title">Performant spring physics</h2>
-		<nav class="table-of-contents" aria-label="Write-up contents">
-			<h3>Contents</h3>
-			<ol>
-				<li><a href="#why-springs">Choose the feel</a></li>
-				<li><a href="#physics-to-css">Capture the motion with linear()</a></li>
-				<li><a href="#sampling-the-curve">Sample only what matters</a></li>
-				<li><a href="#knowing-when-to-stop">Stop when the motion settles</a></li>
-				<li><a href="#ship-the-css">Generate once, reuse across the project</a></li>
-				<li><a href="#saved-curve-tradeoffs">Understand the saved curve’s limits</a></li>
-			</ol>
-		</nav>
-
-		<section id="why-springs">
-			<h3>Choose the feel</h3>
-			<ul>
-				<li>
-					Start with the switch, menu, and notification demos: judge motion in an actual
-					interaction.
-				</li>
-				<li>Tune stiffness, damping, and mass to control snap, bounce, and weight.</li>
-				<li>Compare that workflow with choosing a Bézier curve and setting its duration.</li>
-			</ul>
-		</section>
-
-		<section id="physics-to-css">
-			<h3>Capture the motion with <code>linear()</code></h3>
-			<ul>
-				<li>
-					Distinguish constant-speed <code>linear</code> from <code>linear(...)</code>, which
-					connects a sequence of progress values.
-				</li>
-				<li>Solve the spring’s position over time and turn those positions into easing stops.</li>
-				<li>
-					Show how values above 1 preserve overshoot, with the browser interpolating between
-					samples.
-				</li>
-			</ul>
-		</section>
-
-		<section id="sampling-the-curve">
-			<h3>Sample only what matters</h3>
-			<ul>
-				<li>Adjust the sampling interval and compare the resulting motion, curve, and CSS size.</li>
-				<li>
-					Explore error-based point reduction: retain detail around sharp changes and remove
-					redundant samples along flatter stretches.
-				</li>
-				<li>Choose a fidelity budget and sample count appropriate to each spring.</li>
-			</ul>
-		</section>
-
-		<section id="knowing-when-to-stop">
-			<h3>Stop when the motion settles</h3>
-			<ul>
-				<li>
-					Derive duration from position and velocity thresholds, cutting off the imperceptible tail.
-				</li>
-				<li>
-					Relate those thresholds to the distance an element moves and the size at which it is
-					displayed.
-				</li>
-			</ul>
-		</section>
-
-		<section id="ship-the-css">
-			<h3>Generate once, reuse across the project</h3>
-			<ul>
-				<li>
-					Export the easing stops and their matching duration. Keep the generator and solver in the
-					authoring tool.
-				</li>
-				<li>
-					Package the result as named CSS variables and reuse the same motion across components.
-				</li>
-				<li>
-					Apply it to <code>transform</code> and <code>opacity</code> transitions while respecting reduced-motion
-					preferences.
-				</li>
-			</ul>
-		</section>
-
-		<section id="saved-curve-tradeoffs">
-			<h3>Understand the saved curve’s limits</h3>
-			<ul>
-				<li>
-					A saved easing replays a fixed motion profile; interrupted transitions do not preserve
-					live spring velocity.
-				</li>
-				<li>
-					Identify interactions where a runtime spring is useful, such as repeated retargeting or
-					gesture-driven movement.
-				</li>
-				<li>Measure playback and generated CSS size before making performance claims.</li>
-			</ul>
-		</section>
-
-		<p class="writeup-reference">
-			Related reading: <a href="https://www.joshwcomeau.com/animation/linear-timing-function/"
-				>Springs and Bounces in Native CSS</a
-			> by Josh W. Comeau.
-		</p>
-	</article>
 </div>
 
 <style>
@@ -447,27 +419,13 @@
 	}
 	header {
 		max-width: 42rem;
-	}
-	.eyebrow {
-		margin: 1.75rem 0 0.6rem;
-		color: var(--brand);
-		font-size: 0.75rem;
-		font-weight: 650;
-		letter-spacing: 0.09em;
-		text-transform: uppercase;
+		margin-bottom: 1.75rem;
 	}
 	h1 {
 		font-size: clamp(2rem, 4vw, 2.8rem);
 		letter-spacing: -0.045em;
 		line-height: 1.12;
-		margin: 0;
-	}
-	.intro {
-		color: var(--content-1);
-		font-size: 1rem;
-		line-height: 1.65;
-		margin: 1rem 0 0;
-		max-width: 38rem;
+		margin: 1.5rem 0 0;
 	}
 	button {
 		font: inherit;
@@ -513,12 +471,6 @@
 		font-weight: 650;
 		letter-spacing: -0.025em;
 		margin: 0;
-	}
-	.panel-heading p {
-		color: var(--content-1);
-		font-size: 0.78rem;
-		margin: 0.4rem 0 0;
-		line-height: 1.5;
 	}
 	.curve-demo {
 		flex: 1;
@@ -719,69 +671,6 @@
 			width: 4rem;
 		}
 	}
-	.writeup {
-		max-width: 44rem;
-		margin: 3.5rem auto 0;
-	}
-	.writeup > h2 {
-		font-size: 1.6rem;
-		margin-bottom: 1.5rem;
-	}
-	h3 {
-		font-size: 0.9rem;
-		font-weight: 600;
-		margin: 0 0 0.5rem;
-		letter-spacing: -0.015em;
-	}
-	.writeup ul,
-	.writeup ol {
-		color: var(--content-1);
-		font-size: 0.85rem;
-		line-height: 1.8;
-		margin: 0.6rem 0 0;
-		padding-left: 1.25rem;
-	}
-	.writeup li + li {
-		margin-top: 0.4rem;
-	}
-	.writeup ul {
-		list-style: disc;
-	}
-	.writeup ol {
-		list-style: decimal;
-	}
-	.writeup section {
-		margin-top: 2rem;
-		scroll-margin-top: 2rem;
-	}
-	.writeup code {
-		font-size: 0.9em;
-	}
-	.table-of-contents {
-		border-left: 2px solid var(--edge);
-		padding-left: 1.25rem;
-	}
-	.table-of-contents a {
-		color: var(--content);
-		text-decoration: underline;
-		text-decoration-color: var(--edge);
-		text-underline-offset: 0.2em;
-	}
-	.table-of-contents a:hover {
-		color: var(--brand);
-		text-decoration-color: currentColor;
-	}
-	.writeup-reference {
-		margin: 2.5rem 0 0;
-		color: var(--content-1);
-		font-size: 0.75rem;
-		line-height: 1.7;
-	}
-	.writeup-reference a {
-		color: var(--brand);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
 	.code-details {
 		margin-top: 1.5rem;
 		border-top: 1px solid var(--edge);
@@ -791,12 +680,6 @@
 		padding: 1rem 0;
 		font-size: 0.8rem;
 		font-weight: 550;
-	}
-	summary > span {
-		float: right;
-		color: var(--content-1);
-		font-size: 0.7rem;
-		font-weight: 400;
 	}
 	.code-columns {
 		display: grid;
@@ -849,9 +732,6 @@
 			width: min(100% - 2rem, 30rem);
 			padding-top: 1.5rem;
 		}
-		.eyebrow {
-			margin-top: 2rem;
-		}
 		.comparison,
 		.code-columns {
 			grid-template-columns: 1fr;
@@ -864,9 +744,6 @@
 		}
 		.curve-demo {
 			padding: 0 1.25rem 1.25rem;
-		}
-		summary > span {
-			display: none;
 		}
 	}
 </style>

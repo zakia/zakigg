@@ -1,5 +1,9 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import { themeHues } from '#lib/theme.svelte.js';
+
+	const fanSwatches = themeHues.filter((hue) => hue.value !== 145);
+	const tabLabels = ['Day', 'Week', 'Month'];
 
 	let {
 		label,
@@ -8,9 +12,13 @@
 		switchOn,
 		menuOpen,
 		notificationVisible,
+		fanOutOpen,
+		activeTab,
 		onswitch,
 		onmenu,
-		onnotification
+		onnotification,
+		onfanout,
+		ontab
 	}: {
 		label: string;
 		duration: number;
@@ -18,9 +26,13 @@
 		switchOn: boolean;
 		menuOpen: boolean;
 		notificationVisible: boolean;
+		fanOutOpen: boolean;
+		activeTab: number;
 		onswitch: () => void;
 		onmenu: () => void;
 		onnotification: () => void;
+		onfanout: () => void;
+		ontab: (index: number) => void;
 	} = $props();
 </script>
 
@@ -32,7 +44,7 @@
 		aria-pressed={switchOn}
 		onclick={onswitch}
 	>
-		<span class="scene-label">Switch <span>Slide & settle</span></span>
+		<span class="scene-label">Switch</span>
 		<span class="stage" aria-hidden="true">
 			<span class="switch" class:active={switchOn}><span class="switch-thumb"></span></span>
 		</span>
@@ -44,7 +56,7 @@
 		aria-expanded={menuOpen}
 		onclick={onmenu}
 	>
-		<span class="scene-label">Menu <span>Open & unfold</span></span>
+		<span class="scene-label">Menu</span>
 		<span class="stage menu-stage" aria-hidden="true">
 			<span class="menu-trigger"><Icon icon="mdi:dots-horizontal" /></span>
 			<span class="mini-menu" class:active={menuOpen}>
@@ -60,7 +72,7 @@
 		aria-pressed={notificationVisible}
 		onclick={onnotification}
 	>
-		<span class="scene-label">Notification <span>Pop into place</span></span>
+		<span class="scene-label">Notification</span>
 		<span class="stage" aria-hidden="true">
 			<span class="notification-placeholder">Click to preview</span>
 			<span class="notification" class:active={notificationVisible}
@@ -68,6 +80,51 @@
 			>
 		</span>
 	</button>
+	<button
+		type="button"
+		class="scene"
+		aria-label={`${label}: toggle fan out on both sides`}
+		aria-expanded={fanOutOpen}
+		onclick={onfanout}
+	>
+		<span class="scene-label">Fan out</span>
+		<span class="stage" aria-hidden="true">
+			<span class="fan-cluster" class:active={fanOutOpen}>
+				<span class="fan-trigger"></span>
+				{#each fanSwatches as swatch, i (swatch.value)}
+					{@const slotOffset = i + 1}
+					<span
+						class="fan-swatch"
+						style={`--slot-offset: ${slotOffset}; --swatch-hue: ${swatch.value};`}
+					></span>
+				{/each}
+			</span>
+		</span>
+	</button>
+	<div class="scene scene-static">
+		<span class="scene-label">Tabs</span>
+		<span class="stage">
+			<span
+				class="tabs"
+				role="group"
+				aria-label={`${label} tabs`}
+				style={`--tab-index: ${activeTab}`}
+			>
+				<span class="tabs-indicator" aria-hidden="true"></span>
+				{#each tabLabels as tabLabel, index (tabLabel)}
+					<button
+						type="button"
+						class="tab-option"
+						class:selected={activeTab === index}
+						aria-pressed={activeTab === index}
+						onclick={() => ontab(index)}
+					>
+						{tabLabel}
+					</button>
+				{/each}
+			</span>
+		</span>
+	</div>
 </div>
 
 <style>
@@ -93,13 +150,6 @@
 	.scene-label {
 		font-size: 0.78rem;
 		font-weight: 550;
-	}
-	.scene-label > span {
-		display: block;
-		color: var(--content-1);
-		font-size: 0.64rem;
-		font-weight: 400;
-		margin-top: 0.3rem;
 	}
 	.stage {
 		display: flex;
@@ -211,6 +261,93 @@
 		background: var(--motion-color);
 		color: var(--base-1);
 	}
+	.fan-cluster {
+		--swatch-size: 1.65rem;
+		--swatch-gap: 0.45rem;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--swatch-gap);
+		position: relative;
+	}
+	.scene-static {
+		cursor: default;
+	}
+	.fan-swatch {
+		width: var(--swatch-size);
+		height: var(--swatch-size);
+		border-radius: 50%;
+		background: oklch(77% 0.14 var(--swatch-hue));
+		box-shadow: 0 2px 9px oklch(70% 0.16 var(--swatch-hue) / 0.24);
+		opacity: 0;
+		transform: translateX(calc(var(--slot-offset) * -1 * (var(--swatch-size) + var(--swatch-gap))));
+		transition:
+			transform var(--duration) var(--easing),
+			opacity var(--duration) var(--easing);
+		will-change: transform, opacity;
+	}
+	.fan-cluster.active .fan-swatch {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	.fan-trigger {
+		width: var(--swatch-size);
+		height: var(--swatch-size);
+		border-radius: 50%;
+		background: var(--motion-color);
+		box-shadow: 0 2px 9px color-mix(in oklch, var(--motion-color) 28%, transparent);
+		position: relative;
+		z-index: 2;
+	}
+	.fan-cluster.active .fan-trigger {
+		outline: 2px solid var(--motion-color);
+		outline-offset: 3px;
+	}
+	.tabs {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		width: 11.25rem;
+		padding: 0.2rem;
+		border-radius: 0.6rem;
+		background: var(--base);
+		border: 1px solid var(--edge);
+	}
+	.tabs-indicator {
+		position: absolute;
+		top: 0.2rem;
+		bottom: 0.2rem;
+		left: 0.2rem;
+		width: calc((100% - 0.4rem) / 3);
+		border-radius: 0.42rem;
+		background: var(--base-1);
+		border: 1px solid var(--edge);
+		box-shadow: 0 2px 6px #0000000c;
+		transform: translateX(calc(var(--tab-index) * 100%));
+		transition: transform var(--duration) var(--easing);
+	}
+	.tab-option {
+		position: relative;
+		z-index: 1;
+		text-align: center;
+		padding: 0.42rem 0;
+		border: 0;
+		border-radius: 0.42rem;
+		background: transparent;
+		font: inherit;
+		font-size: 0.68rem;
+		font-weight: 500;
+		color: var(--content-1);
+		cursor: pointer;
+		transition: color 150ms ease;
+	}
+	.tab-option:hover,
+	.tab-option.selected {
+		color: var(--content);
+	}
+	.tab-option:focus-visible {
+		outline: 2px solid var(--motion-color);
+		outline-offset: -2px;
+	}
 	.scene:focus-visible {
 		outline: 2px solid var(--motion-color);
 		outline-offset: -2px;
@@ -222,14 +359,6 @@
 	@media (max-width: 42rem) {
 		.scenes {
 			padding: 0 1.25rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.switch,
-		.switch-thumb,
-		.mini-menu,
-		.notification {
-			transition: none;
 		}
 	}
 </style>

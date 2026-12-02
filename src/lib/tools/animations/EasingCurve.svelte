@@ -337,11 +337,4 @@
 			transform: scaleX(1);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.time-marker,
-		.value-marker,
-		.trace-window {
-			animation: none;
-		}
-	}
 </style>

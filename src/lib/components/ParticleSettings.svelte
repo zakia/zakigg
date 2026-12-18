@@ -1,8 +1,11 @@
 <script lang="ts">
+	import Icon from '#lib/icons/Icon.svelte';
+	import type { IconName } from '#lib/icons/icons.js';
 	import DraggableValue from './DraggableValue.svelte';
 	import type { ClickMode } from '#lib/home/pointer-interaction.js';
 
 	type Props = {
+		visible: boolean;
 		count: number;
 		defaultCount: number;
 		restitution: number;
@@ -13,6 +16,7 @@
 	};
 
 	let {
+		visible,
 		count,
 		defaultCount,
 		restitution,
@@ -25,13 +29,15 @@
 	const tools: ReadonlyArray<{
 		mode: Exclude<ClickMode, 'off'>;
 		label: string;
+		icon: IconName;
 		hint: string;
 	}> = [
-		{ mode: 'pull', label: 'Pull', hint: 'Click & hold to pull particles in' },
-		{ mode: 'push', label: 'Push', hint: 'Click & hold to push particles away' },
-		{ mode: 'draw', label: 'Draw', hint: 'Drag to draw collision walls' },
+		{ mode: 'pull', icon: 'pull', label: 'Pull', hint: 'Click & hold to pull particles in' },
+		{ mode: 'push', icon: 'push', label: 'Push', hint: 'Click & hold to push particles away' },
+		{ mode: 'draw', icon: 'pencil', label: 'Draw', hint: 'Drag to draw collision walls' },
 		{
 			mode: 'erase',
+			icon: 'eraser',
 			label: 'Erase',
 			hint: 'Drag to spot-erase walls · Hold Shift to delete full stroke'
 		}
@@ -78,67 +84,7 @@
 				title={tool.hint}
 				onclick={() => selectTool(tool.mode)}
 			>
-				{#if tool.mode === 'pull'}
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.85"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-						<path d="M4 4l4.5 4.5M8.5 5v3.5H5" />
-						<path d="M20 4l-4.5 4.5M15.5 5v3.5H19" />
-						<path d="M4 20l4.5-4.5M8.5 19v-3.5H5" />
-						<path d="M20 20l-4.5-4.5M15.5 19v-3.5H19" />
-					</svg>
-				{:else if tool.mode === 'push'}
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.85"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-						<path d="M9 9L4 4M4 7.5V4h3.5" />
-						<path d="M15 9l5-5M20 7.5V4h-3.5" />
-						<path d="M9 15l-5 5M4 16.5V20h3.5" />
-						<path d="M15 15l5 5M20 16.5V20h-3.5" />
-					</svg>
-				{:else if tool.mode === 'draw'}
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.85"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path d="M4 20l3.8-1L18.4 8.4a2 2 0 0 0 0-2.8l-.8-.8a2 2 0 0 0-2.8 0L4.2 15.4 4 20z" />
-						<path d="M13.5 6.5l4 4" />
-					</svg>
-				{:else if tool.mode === 'erase'}
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.85"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path
-							d="M19 20H8.5l-4.2-4.2a2 2 0 0 1 0-2.8l9.2-9.2a2 2 0 0 1 2.8 0l4.4 4.4a2 2 0 0 1 0 2.8L12 19.7"
-						/>
-						<path d="M9.5 8.5l6 6" />
-					</svg>
-				{/if}
+				<Icon name={tool.icon} animate={visible ? 'both' : 'none'} />
 			</button>
 		{/each}
 	</div>
@@ -201,7 +147,7 @@
 		outline-offset: 2px;
 	}
 
-	.tool-button svg {
+	.tool-button :global(svg) {
 		height: 0.95rem;
 		width: 0.95rem;
 	}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import { clickOutside } from '#lib/attachments/click-outside.js';
 	import { springLinear } from '#lib/utils/spring.js';
 	import { theme, themeHues } from '#lib/theme.svelte.js';
@@ -51,10 +51,7 @@
 		<div class="popout-swatches" role="group" aria-label="Theme color options">
 			{#each displayedColors as color, i (i)}
 				{@const slotOffset = displayedColors.length - i}
-				<div
-					class="swatch-slot"
-					style={`--slot-offset: ${slotOffset};`}
-				>
+				<div class="swatch-slot" style={`--slot-offset: ${slotOffset};`}>
 					<button
 						type="button"
 						class="swatch-button"
@@ -89,7 +86,7 @@
 		aria-label={theme.mode === 'light' ? 'Use dark mode' : 'Use light mode'}
 		title={theme.mode === 'light' ? 'Dark mode' : 'Light mode'}
 	>
-		<Icon icon={theme.mode === 'light' ? 'line-md:moon' : 'line-md:sunny'} />
+		<Icon name={theme.mode === 'light' ? 'moon' : 'sun'} animate="both" />
 	</button>
 </div>
 
@@ -151,7 +148,9 @@
 		height: 1.95rem;
 		padding: 0;
 		transform: scale(1);
-		transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+		transition:
+			transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 180ms ease;
 		width: 1.95rem;
 	}
 
@@ -176,7 +175,9 @@
 		padding: 0;
 		position: relative;
 		transform: scale(1);
-		transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+		transition:
+			transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 180ms ease;
 		width: 1.95rem;
 		z-index: 2;
 	}

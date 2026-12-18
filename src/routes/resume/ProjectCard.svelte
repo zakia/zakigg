@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import BrandIcon from '#lib/icons/BrandIcon.svelte';
 	import { renderMarkdownInlineToHtml } from '#lib/markdown/render.js';
 	import type { projects } from './data';
 
@@ -17,9 +17,10 @@
 			target="_blank"
 			rel="external"
 			class="text-brand btn p-s-4 flex items-center rounded-full"
+			aria-label={`View ${props.company} source code`}
 			class:invisible={!props.code}
 		>
-			<Icon icon="mdi:github" class="size-5" />
+			<BrandIcon name="github" class="size-5" />
 		</a>
 	</div>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted, HTML-escaped content -->

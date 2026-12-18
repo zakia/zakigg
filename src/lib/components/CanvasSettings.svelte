@@ -1,12 +1,14 @@
 <script lang="ts">
+	import Icon from '#lib/icons/Icon.svelte';
 	import DraggableValue from './DraggableValue.svelte';
 	import type { ControlSectionSchema } from '#lib/home/particle-appearance.js';
 
 	type Props = {
+		visible: boolean;
 		sections: readonly ControlSectionSchema[];
 	};
 
-	let { sections }: Props = $props();
+	let { visible, sections }: Props = $props();
 </script>
 
 <button
@@ -16,10 +18,7 @@
 	aria-label="Canvas settings"
 	title="Canvas settings"
 >
-	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-		<path d="M3 6h10m4 0h4M3 12h3m4 0h11M3 18h10m4 0h4" stroke-linecap="round" />
-		<circle cx="15" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="15" cy="18" r="2" />
-	</svg>
+	<Icon name="sliders" animate={visible ? 'both' : 'none'} />
 </button>
 
 <div
@@ -123,7 +122,7 @@
 		color: var(--brand);
 	}
 
-	.settings-trigger svg {
+	.settings-trigger :global(svg) {
 		height: 1.1rem;
 		width: 1.1rem;
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/icons/Icon.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import InfoTip from '#lib/components/InfoTip.svelte';
@@ -421,7 +422,7 @@
 
 		<button type="button" class="explore-button" onclick={() => (gameMode = true)}>
 			Explore the canvas
-			<span aria-hidden="true">↗</span>
+			<Icon name="arrow" rotation={-45} animate="both" size={16} />
 		</button>
 	</div>
 	<div class="playground-controls">
@@ -430,6 +431,7 @@
 		</div>
 		<div class="simulation-controls" inert={!gameMode}>
 			<ParticleSettings
+				visible={gameMode}
 				count={groups.dots.count}
 				defaultCount={groups.dots.defaultCount}
 				restitution={groups.dots.bounce}
@@ -438,7 +440,7 @@
 				onRestitutionChange={(bounce) => (groups.dots.bounce = bounce)}
 				onClickModeChange={(mode) => (groups.click.mode = mode)}
 			/>
-			<CanvasSettings sections={controlSections} />
+			<CanvasSettings visible={gameMode} sections={controlSections} />
 		</div>
 	</div>
 	{#if fps > 0}

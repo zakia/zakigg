@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { renderMarkdownInlineToHtml } from '#lib/markdown/render.js';
+	import { formatDate } from './data';
 
 	type CardProps = {
 		company: string;
@@ -13,16 +14,6 @@
 	};
 
 	let props: CardProps = $props();
-
-	const formatDate = (date?: string) => {
-		if (!date) return 'Present';
-
-		return new Date(date).toLocaleString(undefined, {
-			month: 'short',
-			year: 'numeric',
-			timeZone: 'UTC'
-		});
-	};
 </script>
 
 <div class="grid">

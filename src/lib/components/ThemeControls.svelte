@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import InfoTip from '#lib/components/InfoTip.svelte';
 	import HueSlider from '#lib/components/HueSlider.svelte';
 	import { copyToClipboard } from '#lib/attachments/copy-to-clipboard.js';
@@ -49,10 +49,7 @@
 {#if variant === 'compact'}
 	<CompactThemeControls />
 {:else}
-	<section
-		class="theme-controls"
-		aria-label="Appearance controls"
-	>
+	<section class="theme-controls" aria-label="Appearance controls">
 		<div class="theme-options" role="group" aria-label="Theme and color">
 			<button
 				type="button"
@@ -61,7 +58,7 @@
 				aria-label={theme.mode === 'light' ? 'Use dark mode' : 'Use light mode'}
 				title={theme.mode === 'light' ? 'Dark mode' : 'Light mode'}
 			>
-				<Icon icon={theme.mode === 'light' ? 'line-md:moon' : 'line-md:sunny'} />
+				<Icon name={theme.mode === 'light' ? 'moon' : 'sun'} animate="both" />
 			</button>
 
 			{#each themeHues as color (color.value)}

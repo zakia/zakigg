@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import type { ToolSummary } from './types';
 
 	let { items }: { items: ToolSummary[] } = $props();
@@ -31,7 +31,7 @@
 			<p>Focused utilities and interactive experiments.</p>
 		</div>
 		<label class="search-field">
-			<Icon icon="mdi:magnify" />
+			<Icon name="search" animate="mount" />
 			<input type="search" bind:value={query} placeholder="Search" aria-label="Search tools" />
 		</label>
 	</header>
@@ -43,7 +43,7 @@
 					<a href={toolHref(tool.slug)} data-sveltekit-reload={tool.slug === 'ledgerclean'}>
 						<div class="tool-heading">
 							<h2>{tool.title}</h2>
-							<Icon icon="mdi:arrow-top-right" />
+							<Icon name="arrow" rotation={-45} animate="both" />
 						</div>
 						<p>{tool.description}</p>
 						<div class="tags" aria-label="Tags">

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Path } from '$app/types';
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import { tooltip } from '#lib/attachments/tooltip.js';
 
 	let { label, text, href }: { label: string; text: string; href?: Path } = $props();
@@ -11,11 +11,11 @@
 
 {#if href}
 	<a class="info-tip" href={resolveHref(href)} aria-label={label} {@attach tooltip(text)}>
-		<Icon icon="mdi:information-outline" />
+		<Icon name="info" animate="both" />
 	</a>
 {:else}
 	<button type="button" class="info-tip" aria-label={label} {@attach tooltip(text)}>
-		<Icon icon="mdi:information-outline" />
+		<Icon name="info" animate="both" />
 	</button>
 {/if}
 

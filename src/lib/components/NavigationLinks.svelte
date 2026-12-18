@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 
 	let { variant }: { variant: 'dock' | 'mobile' } = $props();
 
 	const links = [
-		{ label: 'Home', path: '/', icon: 'line-md:home' },
-		{ label: 'About', path: '/about', icon: 'line-md:file-document' },
-		{ label: 'Crafts', path: '/crafts', icon: 'line-md:pencil' },
-		{ label: 'Tools', path: '/tools', icon: 'mdi:tools' }
+		{ label: 'Home', path: '/', icon: 'home' },
+		{ label: 'About', path: '/about', icon: 'file-text' },
+		{ label: 'Crafts', path: '/crafts', icon: 'pencil' },
+		{ label: 'Tools', path: '/tools', icon: 'tools' }
 	] as const;
 
 	function isActive(path: string) {
@@ -28,7 +28,7 @@
 			data-dock-item={variant === 'dock' ? '' : undefined}
 		>
 			{#if variant === 'dock'}<span class="tooltip">{link.label}</span>{/if}
-			<Icon icon={link.icon} />
+			<Icon name={link.icon} animate="both" />
 		</a>
 	{/each}
 </div>

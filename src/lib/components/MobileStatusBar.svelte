@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 
 	type BatteryManager = EventTarget & {
 		charging: boolean;
@@ -57,7 +57,7 @@
 			? 'Battery status unavailable'
 			: `Battery ${batteryLevel}%${charging ? ', charging' : ''}`}
 	>
-		{#if charging}<Icon icon="mdi:lightning-bolt" />{/if}
+		{#if charging}<Icon name="zap" animate="mount" />{/if}
 		{#if batteryLevel !== null}<span>{batteryLevel}</span>{/if}
 		<span class="battery-shell" aria-hidden="true">
 			<span class="battery-level" style:width={`${batteryLevel ?? 100}%`}></span>

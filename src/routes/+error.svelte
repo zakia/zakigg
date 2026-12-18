@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { tools } from '#lib/tools/registry.js';
@@ -74,10 +74,10 @@
 
 	<div class="actions">
 		<a href={resolve('crafts')} class="btn variant-primary"
-			><Icon icon="mdi:arrow-left" />Browse crafts</a
+			><Icon name="arrow" rotation={180} animate="both" />Browse crafts</a
 		>
 
-		<a href={resolve('/')} class="btn variant-base"><Icon icon="mdi:home" />Home</a>
+		<a href={resolve('/')} class="btn variant-base"><Icon name="home" animate="both" />Home</a>
 	</div>
 </section>
 

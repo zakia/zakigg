@@ -9,8 +9,9 @@
 		const dock = desktopDock;
 		if (!dock) return;
 
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const handleMouseMove = (event: MouseEvent) => {
-			if (window.matchMedia('(pointer: coarse)').matches) return;
+			if (reduced.matches || window.matchMedia('(pointer: coarse)').matches) return;
 
 			for (const item of dock.querySelectorAll<HTMLElement>('[data-dock-item]')) {
 				const { left, width } = item.getBoundingClientRect();
@@ -24,14 +25,20 @@
 		};
 		const resetItems = () => {
 			for (const item of dock.querySelectorAll<HTMLElement>('[data-dock-item]')) {
+				if (reduced.matches) {
+					item.getAnimations().forEach((animation) => animation.cancel());
+					continue;
+				}
 				item.animate({ width: '3rem', height: '2.5rem' }, { duration: 100, fill: 'forwards' });
 			}
 		};
 
+		reduced.addEventListener('change', resetItems);
 		dock.addEventListener('mousemove', handleMouseMove);
 		dock.addEventListener('mouseleave', resetItems);
 
 		return () => {
+			reduced.removeEventListener('change', resetItems);
 			dock.removeEventListener('mousemove', handleMouseMove);
 			dock.removeEventListener('mouseleave', resetItems);
 		};

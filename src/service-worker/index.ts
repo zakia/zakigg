@@ -7,7 +7,13 @@ import { asset, resolve } from '$app/paths';
 const worker = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `zaki-gg-${version}`;
 const CRAFTS_PATH = resolve('/crafts');
+const OFFLINE_PAGES = [
+	CRAFTS_PATH,
+	resolve('/tools/[slug]', { slug: 'icons' }),
+	resolve('/resume')
+];
 const STATIC_ASSETS = [
+	resolve('/resume.txt'),
 	...immutable.map(({ path }) => `/${path}`),
 	...assets
 		.filter(
@@ -24,7 +30,7 @@ worker.addEventListener('install', (event) => {
 		(async () => {
 			const cache = await caches.open(CACHE);
 			await cache.addAll(STATIC_ASSETS);
-			await cache.add(CRAFTS_PATH);
+			await cache.addAll(OFFLINE_PAGES);
 			await worker.skipWaiting();
 		})()
 	);
@@ -66,7 +72,10 @@ async function handleNavigation(request: Request): Promise<Response> {
 	try {
 		const response = await fetch(request);
 		const url = new URL(request.url);
-		if (response.ok && url.pathname.startsWith(CRAFTS_PATH)) {
+		if (
+			response.ok &&
+			(url.pathname.startsWith(CRAFTS_PATH) || OFFLINE_PAGES.includes(url.pathname))
+		) {
 			await cache.put(request, response.clone());
 		}
 		return response;

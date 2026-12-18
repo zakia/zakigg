@@ -5,7 +5,8 @@
 	import { page as route } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { signIn, signOut } from '#lib/auth/auth.remote.js';
-	import Icon from '#lib/components/Icon.svelte';
+	import LegacyIcon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import Tag from '#lib/components/Tag.svelte';
 	import { updateFrontmatterValue } from '#lib/editor/features/frontmatter/source.js';
 	import {
@@ -375,7 +376,9 @@
 				aria-label={page.published ? 'Published' : 'Unpublished'}
 				title={page.published ? 'Published' : 'Unpublished'}
 			>
-				<Icon icon={page.published ? 'mdi:check-circle-outline' : 'mdi:minus-circle-outline'} />
+				<LegacyIcon
+					icon={page.published ? 'mdi:check-circle-outline' : 'mdi:minus-circle-outline'}
+				/>
 			</span>
 		{/if}
 		<time datetime={page.date}>{formatDay(page)}</time>
@@ -404,7 +407,7 @@
 	<header class="collection-header">
 		<div class="collection-toolbar">
 			<label class="search-field" class:disabled={pending || loadError}>
-				<Icon icon="mdi:magnify" />
+				<Icon name="search" animate="both" />
 				<input
 					type="search"
 					bind:value={query}
@@ -428,7 +431,7 @@
 								disabled={Boolean(busy)}
 								onclick={() => void createCraft()}
 							>
-								<Icon icon="mdi:plus" />New
+								<LegacyIcon icon="mdi:plus" />New
 							</button>
 							<button
 								type="button"
@@ -438,7 +441,7 @@
 								disabled={loading || Boolean(busy)}
 								onclick={() => void refresh()}
 							>
-								<Icon icon="mdi:refresh" />
+								<LegacyIcon icon="mdi:refresh" />
 							</button>
 						</div>
 						<div
@@ -457,7 +460,7 @@
 								disabled={!selectedIds.size || Boolean(busy)}
 								onclick={() => void exportSelected()}
 							>
-								<Icon icon="mdi:download-outline" />
+								<Icon name="download" animate="both" />
 							</button>
 							<button
 								type="button"
@@ -467,7 +470,7 @@
 								disabled={!selectedIds.size || Boolean(busy)}
 								onclick={() => void deleteSelected()}
 							>
-								<Icon icon="mdi:trash-can-outline" />
+								<LegacyIcon icon="mdi:trash-can-outline" />
 							</button>
 						</div>
 					</div>
@@ -481,7 +484,7 @@
 						disabled={Boolean(busy)}
 						onclick={() => (selectionMode ? leaveSelectionMode() : enterSelectionMode())}
 					>
-						<Icon icon={selectionMode ? 'mdi:close' : 'mdi:checkbox-multiple-outline'} />
+						<LegacyIcon icon={selectionMode ? 'mdi:close' : 'mdi:checkbox-multiple-outline'} />
 					</button>
 					<button
 						type="button"
@@ -491,7 +494,7 @@
 						disabled={Boolean(busy)}
 						onclick={() => void signOut()}
 					>
-						<Icon icon="mdi:logout-variant" />
+						<LegacyIcon icon="mdi:logout-variant" />
 					</button>
 				</div>
 			{:else}
@@ -503,7 +506,7 @@
 						aria-label="Sign in"
 						title="Sign in"
 					>
-						<Icon icon="mdi:lock-outline" />
+						<LegacyIcon icon="mdi:lock-outline" />
 					</button>
 					<div
 						id="crafts-signin-popover"
@@ -601,7 +604,7 @@
 									aria-pressed={selectedIds.has(page.id)}
 									onclick={() => toggleSelection(page.id)}
 								>
-									<Icon icon="mdi:check" />
+									<LegacyIcon icon="mdi:check" />
 								</button>
 								<button
 									type="button"
@@ -631,7 +634,7 @@
 	{#if dragActive}
 		<div class="drop-overlay" aria-hidden="true">
 			<div class="drop-overlay-card">
-				<Icon icon="mdi:file-plus-outline" />
+				<LegacyIcon icon="mdi:file-plus-outline" />
 				<span>Drop files to create crafts</span>
 			</div>
 		</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 
 	let {
 		href,
@@ -15,7 +15,7 @@
 <!-- href is resolved by the owning route before it reaches this shared presentation component. -->
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 <a class="back-link" {href} {onclick}>
-	<Icon icon="ep:top-left" />
+	<Icon name="arrow" rotation={-135} animate="both" />
 	<span>{label}</span>
 </a>
 

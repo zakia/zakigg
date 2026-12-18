@@ -2,6 +2,7 @@
 	import { onDestroy, tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Icon from '#lib/components/Icon.svelte';
+	import MotionIcon from '#lib/icons/Icon.svelte';
 	import { createLocalAssetSrc, getLocalAssetId } from '#lib/editor/document/persistence/assets.js';
 	import {
 		resolveNoteAssetObjectUrl,
@@ -216,13 +217,15 @@
 					type="button"
 					aria-label="Previous image"
 					disabled={!loop && activeIndex === 0}
-					onclick={() => goToSlide(activeIndex - 1)}><Icon icon="mdi:chevron-left" /></button
+					onclick={() => goToSlide(activeIndex - 1)}
+					><MotionIcon name="chevron" animate="hover" rotation={180} /></button
 				>
 				<button
 					type="button"
 					aria-label="Next image"
 					disabled={!loop && activeIndex === slides.length - 1}
-					onclick={() => goToSlide(activeIndex + 1)}><Icon icon="mdi:chevron-right" /></button
+					onclick={() => goToSlide(activeIndex + 1)}
+					><MotionIcon name="chevron" animate="hover" /></button
 				>
 			</div>
 		{/if}
@@ -310,13 +313,14 @@
 						type="button"
 						disabled={activeIndex === 0}
 						aria-label="Move image left"
-						onclick={() => void moveActive(-1)}><Icon icon="mdi:arrow-left" /></button
+						onclick={() => void moveActive(-1)}
+						><MotionIcon name="arrow" animate="hover" rotation={180} /></button
 					>
 					<button
 						type="button"
 						disabled={activeIndex === slides.length - 1}
 						aria-label="Move image right"
-						onclick={() => void moveActive(1)}><Icon icon="mdi:arrow-right" /></button
+						onclick={() => void moveActive(1)}><MotionIcon name="arrow" animate="hover" /></button
 					>
 					<button class="remove" type="button" onclick={removeActive}
 						><Icon icon="mdi:trash-can-outline" />Remove</button

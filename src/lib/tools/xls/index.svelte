@@ -1,5 +1,6 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
+	import LegacyIcon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import ExcelWorker from './excel-worker.ts?worker';
 	import { onMount } from 'svelte';
 	import storage from './storage';
@@ -296,7 +297,10 @@
 						class="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-blue-600"
 						onclick={handlePasteTable}
 					>
-						<Icon icon="lucide:clipboard" class="mr-1 inline-block h-4 w-4 align-text-bottom" />
+						<LegacyIcon
+							icon="lucide:clipboard"
+							class="mr-1 inline-block h-4 w-4 align-text-bottom"
+						/>
 						Paste Table
 					</button>
 				</div>
@@ -327,11 +331,11 @@
 								: 'border-gray-300 bg-gray-50'}"
 				>
 					{#if isProcessingFile}
-						<Icon icon="lucide:loader" class="mb-4 h-12 w-12 animate-spin text-orange-500" />
+						<LegacyIcon icon="lucide:loader" class="mb-4 h-12 w-12 animate-spin text-orange-500" />
 					{:else if isValidFile}
-						<Icon icon="lucide:check-circle" class="mb-4 h-12 w-12 text-green-500" />
+						<LegacyIcon icon="lucide:check-circle" class="mb-4 h-12 w-12 text-green-500" />
 					{:else}
-						<Icon icon="lucide:file-spreadsheet" class="mb-4 h-12 w-12 text-gray-400" />
+						<LegacyIcon icon="lucide:file-spreadsheet" class="mb-4 h-12 w-12 text-gray-400" />
 					{/if}
 
 					<div class="text-center">
@@ -360,9 +364,9 @@
 				<div class="flex items-center justify-between rounded-md border bg-white p-4 shadow-sm">
 					<div class="flex items-center gap-3">
 						{#if isProcessingFile}
-							<Icon icon="lucide:loader" class="h-5 w-5 animate-spin text-orange-500" />
+							<LegacyIcon icon="lucide:loader" class="h-5 w-5 animate-spin text-orange-500" />
 						{:else}
-							<Icon icon="lucide:file-spreadsheet" class="h-5 w-5 text-blue-500" />
+							<LegacyIcon icon="lucide:file-spreadsheet" class="h-5 w-5 text-blue-500" />
 						{/if}
 						<div>
 							<p class="text-sm font-medium">{fileName}</p>
@@ -380,7 +384,7 @@
 						onclick={clearFiles}
 						class="flex items-center gap-1 rounded px-2 py-1 text-sm text-red-600 hover:bg-red-50 hover:text-red-800"
 					>
-						<Icon icon="lucide:x" class="h-4 w-4" />
+						<LegacyIcon icon="lucide:x" class="h-4 w-4" />
 						Remove
 					</button>
 				</div>
@@ -394,7 +398,11 @@
 						class="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-blue-700"
 						onclick={exportAsJSON}
 					>
-						<Icon icon="lucide:download" class="mr-1 inline-block h-4 w-4 align-text-bottom" />
+						<Icon
+							name="download"
+							animate="both"
+							class="mr-1 inline-block h-4 w-4 align-text-bottom"
+						/>
 						Export as JSON
 					</button>
 				</div>
@@ -428,7 +436,7 @@
 														onclick={() => handleRemoveColumn(idx)}
 														title="Remove column"
 													>
-														<Icon icon="lucide:x" class="h-3 w-3" />
+														<LegacyIcon icon="lucide:x" class="h-3 w-3" />
 													</button>
 												</div>
 											</th>

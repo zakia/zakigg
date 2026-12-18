@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import LegacyIcon from '#lib/components/Icon.svelte';
+	import Icon from '#lib/icons/Icon.svelte';
 	import { createLocalAssetSrc, getLocalAssetId } from '#lib/editor/document/persistence/assets.js';
 	import {
 		resolveNoteAssetObjectUrl,
@@ -77,12 +78,12 @@
 	<!-- This is an authored file URL or a local object URL, not an app route. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 	<a class="attachment" class:loading={!href} href={href || undefined} download={name}>
-		<span class="attachment-icon"><Icon icon="mdi:file-outline" /></span>
+		<span class="attachment-icon"><LegacyIcon icon="mdi:file-outline" /></span>
 		<span class="attachment-copy">
 			<strong>{name || 'Attachment'}</strong>
 			<span>{[mediaType, formatSize(size)].filter(Boolean).join(' · ')}</span>
 		</span>
-		<Icon icon="mdi:download-outline" class="download-icon" />
+		<Icon name="download" animate="both" class="download-icon" />
 	</a>
 {:else if updateProps}
 	<div class="attachment attachment-empty">
@@ -94,7 +95,7 @@
 				event.currentTarget.value = '';
 			}}
 		/>
-		<span class="attachment-icon"><Icon icon="mdi:file-plus-outline" /></span>
+		<span class="attachment-icon"><LegacyIcon icon="mdi:file-plus-outline" /></span>
 		<span class="attachment-copy">
 			<strong>Add an attachment</strong>
 			<span>Select any file to store with this craft.</span>
@@ -105,7 +106,7 @@
 	</div>
 {:else}
 	<div class="attachment attachment-empty">
-		<span class="attachment-icon"><Icon icon="mdi:file-alert-outline" /></span>
+		<span class="attachment-icon"><LegacyIcon icon="mdi:file-alert-outline" /></span>
 		<span class="attachment-copy"><strong>Attachment unavailable</strong></span>
 	</div>
 {/if}

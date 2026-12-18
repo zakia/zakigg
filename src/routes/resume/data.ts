@@ -1,3 +1,17 @@
+export const name = { first: 'Adham', last: 'Zaki' };
+
+export const contactLinks = [
+	{ href: 'mailto:adham@zaki.gg', icon: 'mail', text: 'adham@zaki.gg' },
+	{ href: 'https://github.com/zakia', icon: 'github', text: 'zakia' },
+	{ href: 'https://www.linkedin.com/in/adhamzaki/', icon: 'linkedin', text: 'adhamzaki' }
+] as const;
+
+export const education = {
+	school: 'University of Toronto',
+	degree: 'Bachelor of Applied Science in Industrial Engineering',
+	details: 'Honors | Minor in AI Engineering | Certificate in Engineering Business'
+};
+
 export const projects = [
 	{
 		company: 'Wedding Strings International',
@@ -22,15 +36,15 @@ export const projects = [
 	// }
 ];
 
-export const education = {
-	company: 'University of Toronto',
-	position: {
-		role: 'B.A.Sc. Industrial Engineering (Honours)',
-		startDate: '2015-09-01',
-		endDate: '2020-06-01'
-	},
-	description: ['Minor in Artificial Intelligence Engineering']
-};
+export function formatDate(date?: string) {
+	if (!date) return 'Present';
+
+	return new Date(date).toLocaleString(undefined, {
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
+}
 
 export const experiences = [
 	{
@@ -81,17 +95,17 @@ export const experiences = [
 ];
 
 export const skills = [
-	{ label: 'TypeScript', icon: 'logos:typescript-icon' },
-	{ label: 'Python', icon: 'logos:python' },
-	{ label: 'SQL', icon: 'logos:postgresql' },
-	{ label: 'React', icon: 'logos:react' },
-	{ label: 'SvelteKit', icon: 'logos:svelte-icon' },
-	{ label: 'FastAPI', icon: 'logos:fastapi-icon' },
-	{ label: 'Next.js', icon: 'logos:nextjs-icon' },
-	{ label: 'Node.js', icon: 'logos:nodejs-icon' },
-	{ label: 'Redis', icon: 'logos:redis' },
-	{ label: 'AWS', icon: 'logos:aws' },
-	{ label: 'GCP', icon: 'logos:google-cloud' },
-	{ label: 'Docker', icon: 'logos:docker-icon' },
-	{ label: 'Vector Databases', icon: 'mdi:database-search' }
-];
+	{ label: 'TypeScript', icon: 'typescript' },
+	{ label: 'Python', icon: 'python' },
+	{ label: 'SQL', icon: 'postgresql' },
+	{ label: 'React', icon: 'react' },
+	{ label: 'SvelteKit', icon: 'svelte' },
+	{ label: 'FastAPI', icon: 'fastapi' },
+	{ label: 'Next.js', icon: 'nextjs' },
+	{ label: 'Node.js', icon: 'nodejs' },
+	{ label: 'Redis', icon: 'redis' },
+	{ label: 'AWS', icon: 'aws' },
+	{ label: 'GCP', icon: 'google-cloud' },
+	{ label: 'Docker', icon: 'docker' },
+	{ label: 'Vector Databases', icon: 'database-search' }
+] as const;

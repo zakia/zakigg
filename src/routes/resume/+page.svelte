@@ -7,7 +7,7 @@
 	const contactLinks = [
 		{ href: 'mailto:adham@zaki.gg', icon: 'mdi:email', text: 'adham@zaki.gg' },
 		{ href: 'https://github.com/zakia', icon: 'mdi:github', text: 'zakia' },
-		{ href: 'https://www.linkedin.com/in/adhamzaki/', icon: 'mdi:linkedin', text: 'adhamzaki' },
+		{ href: 'https://www.linkedin.com/in/adhamzaki/', icon: 'mdi:linkedin', text: 'adhamzaki' }
 	];
 </script>
 
@@ -32,16 +32,6 @@
 					</a>
 				{/each}
 			</div>
-		</div>
-
-		<div class="mt-s-1">
-			<div>
-				<b>University of Toronto,</b>
-				<span>Bachelor of Applied Science in Industrial Engineering</span>
-			</div>
-			<p class="text-content-1 text-sm">
-				Honors | Minor in AI Engineering | Certificate in Engineering Business
-			</p>
 		</div>
 	</header>
 
@@ -75,6 +65,19 @@
 					{skill.label}
 				</div>
 			{/each}
+		</div>
+	</section>
+
+	<section class="flex flex-col">
+		<h2 class="text-brand border-edge mb-1 border-b pb-1 font-bold uppercase">Education</h2>
+		<div class="mt-1">
+			<div>
+				<b>University of Toronto,</b>
+				<span>Bachelor of Applied Science in Industrial Engineering</span>
+			</div>
+			<p class="text-content-1 text-sm">
+				Honors | Minor in AI Engineering | Certificate in Engineering Business
+			</p>
 		</div>
 	</section>
 </div>
